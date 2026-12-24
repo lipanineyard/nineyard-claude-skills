@@ -5,7 +5,7 @@ Shared Claude Code skills for the NineYard team. Only the maintainer pushes here
 ## Install (once)
 
 ```
-/plugin marketplace add <github-owner>/nineyard-claude-skills
+/plugin marketplace add lipanineyard/nineyard-claude-skills
 /plugin install nineyard@nineyard-skills
 ```
 
@@ -27,5 +27,5 @@ Edit in this clone → commit → push → `/plugin marketplace update nineyard-
 To let your own reviews append lessons straight into this clone, set in `~/.claude/settings.json`:
 
 ```json
-{ "env": { "NINEYARD_SKILLS_REPO": "C:/path/to/nineyard-claude-skills" } }
+{ "env": { "NINEYARD_SKILLS_REPO": "C:/Users/<you>/source/repos/nineyard-claude-skills" } }
 ```
