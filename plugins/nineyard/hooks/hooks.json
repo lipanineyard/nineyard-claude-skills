@@ -1,0 +1,17 @@
+{
+  "description": "Keep the nineyard plugin up to date: on each session start, pull the latest from GitHub in the background (applies on the next start).",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "(claude plugin marketplace update nineyard-skills && claude plugin update nineyard@nineyard-skills) >/dev/null 2>&1 &",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

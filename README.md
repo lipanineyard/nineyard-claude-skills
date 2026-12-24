@@ -9,7 +9,9 @@ Shared Claude Code skills for the NineYard team. Only the maintainer pushes here
 /plugin install nineyard@nineyard-skills
 ```
 
-Turn on auto-update for `nineyard-skills` in `/plugin` → Marketplaces, or run `/plugin marketplace update nineyard-skills` to pull the latest.
+(In the Claude Code CLI you can use `/plugin marketplace add …` / `/plugin install …` instead.)
+
+**Updates are automatic:** the plugin checks GitHub in the background on every session start; a new version is used from the next start. Manual update: `claude plugin marketplace update nineyard-skills && claude plugin update nineyard@nineyard-skills`.
 
 ## Skills
 
