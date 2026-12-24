@@ -1,0 +1,13 @@
+{
+  "name": "nineyard-skills",
+  "owner": {
+    "name": "NineYard"
+  },
+  "plugins": [
+    {
+      "name": "nineyard",
+      "source": "./plugins/nineyard",
+      "description": "NineYard team skills: PR/code review in the team format."
+    }
+  ]
+}
