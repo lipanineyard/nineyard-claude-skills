@@ -67,31 +67,53 @@ Read-only review. Never edit, fix, commit, or post anything as part of it. Never
 - Short and to the point. Lead every check with **Yes** or **No**, then at most one short line of reason.
 - One line per item. No paragraphs, no background, no "how I checked", no "verified OK" lists, no restated diff, no caveats.
 - **Hide empty sections.** A check whose answer is the "nothing" answer (No change / No effect / No AI comments / no bugs) stays a single line with no explanation. Sections marked *(only if …)* are left out entirely when empty.
-- Target: about 15 lines for a normal PR. Must fit on one screen.
+- Target: about 15 content lines for a normal PR (blank lines don't count). Must fit on one screen.
 
 ## Output format
 
-```
-**PR:** <repo> #<n> — <title> — <full URL>          (one line per PR; skip if not a PR)
-**Goal:** <what it does, plain language; 1–3 short bullets if it does several things>
-**Makes sense:** Yes/No — <one-line reason>
-**Ready to merge:** Yes/No — <if No: blocking bug numbers>
-**Data save changed:** Yes/No — <if Yes: what, where, before → after>
-**Data flow changed:** Yes/No — <if Yes: before → after>
-**Affects other components:** Yes/No — <if Yes: component (file:line) → Changes, still OK / Breaks (Bug #N)>
-**Fits the app:** Reuse Yes/No · Common components Yes/No/n/a · Same structure Yes/No
-  - <only for each No: what → use/follow <existing thing> (file:line)>
+Markdown joins lines that have no blank line between them, so the whole review would render as one long paragraph. **Put a blank line between every field and every section**, and keep each field on its own line. Use `---` to separate the header block, the Bugs and the AI comments. With several PRs, add a `---` between PRs.
 
-**Bugs**
+```
+**PR:** <repo> #<n> — <title> — <full URL>          (skip if not a PR)
+
+**Goal:** <what it does, plain language>
+- <bullet, only if it does several things>
+
+**Makes sense:** Yes/No — <one-line reason>
+
+**Ready to merge:** Yes/No — <if No: blocking bug numbers>
+
+**Data save changed:** Yes/No — <if Yes: what, where, before → after>
+
+**Data flow changed:** Yes/No — <if Yes: before → after>
+
+**Affects other components:** Yes/No — <if Yes: component (file:line) → still OK / Breaks (Bug #N)>
+
+**Fits the app:** Reuse Yes/No · Common components Yes/No/n/a · Same structure Yes/No
+- <only for each No: what → use/follow <existing thing> (file:line)>
+
+---
+
+### 🐞 Bugs
+
 1. **[FE|BE|BE + FE] [New|Old] <what's wrong>** (`file:line`)
-   See it: <screen → steps → what goes wrong>
+   - **See it:** <screen → steps → what goes wrong>
+
+2. **...**
+   - **See it:** ...
+
 (New first, then Old. If none: `No real bugs found.`)
 
-**AI comments** (only if the PR has AI review comments)
+---
+
+### 🤖 AI comments   (only if the PR has AI review comments)
+
 - **<bot>** — <claim> (`file:line`) → Real (Bug #N) / Not a bug — <why>
 - Learned from Macroscope: <pattern> also at <file:line> → Bug #N / OK   (only if found)
 - Saved new pattern to macroscope-lessons.md   (only if saved)
 - Suggested lesson: `- **<pattern>** — <how to check> — PR #<n>`   (only if not saved)
+
+---
 
 **Summary:** <one line>
 ```
