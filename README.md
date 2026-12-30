@@ -17,7 +17,9 @@ Shared Claude Code skills for the NineYard team. Only the maintainer pushes here
 
 | Skill | Run | What it does |
 |---|---|---|
-| `pr-review` | `/nineyard:pr-review <PR# or URL>` or "review PR 123" | Read-only review: Goal / Makes sense / Ready to merge / Data / Other components / Fits the app / verified Bugs / AI comments |
+| `pr-review` | `/nineyard:pr-review <PR# or URL>` or "review PR 123" | Full flow: checks plugin update, ClickUp connection and test login → code review (Goal / Makes sense / Ready to merge / Data / Other components / Fits the app / verified Bugs / AI comments) → screenshots on the Netlify deploy preview (look only, no data changes) → posts a comment + one subtask per bug on the PR's ClickUp task |
+
+**Before the first PR review:** connect ClickUp (claude.ai → Settings → Connectors) and save your own test login in `~/.claude/nineyard-test-login/email.txt` and `password.txt` (never commit or share it; the skill can also ask for it once).
 
 ## Suggesting a change
 

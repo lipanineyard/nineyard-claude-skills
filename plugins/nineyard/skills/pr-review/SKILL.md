@@ -11,16 +11,36 @@ description: >-
   affected, and whether the change fits the NineYard app: reuses existing code,
   uses the common/shared components (UI/UX consistency for Yiddle), and follows
   the same code structure and conventions as the rest of the app (BackEnd,
-  WebApp, Admin, MobileApp). Read-only — never changes code. Use when the user
-  asks to review code, a diff, a branch, or a PR (number/URL), or says "review
-  this", "check this PR", "my review".
+  WebApp, Admin, MobileApp). Full flow for a PR: checks the plugin is up to
+  date, ClickUp is connected and the user has a test login; reviews the code;
+  logs in to the PR's Netlify deploy preview and takes screenshots of the
+  changed pages without changing data; then posts the results to the PR's
+  ClickUp task (comment + one subtask per bug). Never changes code. Use when the
+  user asks to review code, a diff, a branch, or a PR (number/URL), or says
+  "review this", "check this PR", "my review", "test this PR".
 ---
 
 # My Code Review
 
-Read-only review. Never edit, fix, commit, or post anything as part of it. Never write into this skill's own folder (it is overwritten on plugin update). The only file it may write is the maintainer's lessons file (step 2b).
+Full flow: **Preflight → Review → Test on the deploy preview → Report (chat + ClickUp)**.
 
-## Steps
+Never edit, fix or commit code as part of it. Never write into this skill's own folder (it is overwritten on plugin update). Files it may write: the user's test-login folder (step P3), screenshots in a temp/scratchpad folder (step T), and the maintainer's lessons file (step 2b). The only thing it posts is the ClickUp report (step R); never post on GitHub.
+
+Not a PR (local diff, branch, path) → skip steps P2, P3, T and R; run only the review.
+
+## Preflight (stop at the first failure, say what to do, don't review)
+
+P1. **Plugin is up to date.**
+   - Installed: `gitCommitSha` of `nineyard@nineyard-skills` in `~/.claude/plugins/installed_plugins.json`.
+   - Latest: `git ls-remote https://github.com/lipanineyard/nineyard-claude-skills HEAD`.
+   - Different → stop: "Your review plugin is out of date. Run `claude plugin marketplace update nineyard-skills && claude plugin update nineyard@nineyard-skills`, then restart Claude." Can't check (no network/file) → say so in one line and go on.
+P2. **ClickUp is connected.** ToolSearch `clickup create task comment`. Need tools ending in `clickup_get_task`, `clickup_create_task`, `clickup_create_task_comment` (prefix may be `mcp__clickup__` or `mcp__claude_ai_ClickUp__`; use whichever exists).
+   - Missing → stop: "ClickUp isn't connected. Connect the ClickUp connector in claude.ai → Settings → Connectors (or `/mcp`), then restart."
+P3. **Test login exists.** Per person, on the user's own machine only: `~/.claude/nineyard-test-login/email.txt` and `password.txt`.
+   - Missing → if a secret-card tool (e.g. `request_secret`) exists, ask for email + password with it and save them to those two files; otherwise stop and tell the user to create the two files themselves.
+   - Never print the password, never put it in chat, a commit, ClickUp or a screenshot name. Never ask for it in plain chat.
+
+## Review steps
 
 0. **Link the PR to this chat** (optional). If the target is a PR and a `link_pull_request` tool is available, call it with the full PR URL (bare number → `gh pr view <n> --json url`). If there is no such tool, skip silently.
 1. **Run the built-in review.** Invoke the `code-review` skill via the Skill tool, passing the user's target (PR number/URL, branch, path, or nothing for the current diff) and any level they gave.
@@ -60,7 +80,43 @@ Read-only review. Never edit, fix, commit, or post anything as part of it. Never
 5. **BE / FE tag** by where the fix goes: **FE** (client/UI), **BE** (API, services, DB/SQL, jobs), **BE + FE** if both.
 6. **New / Old tag.** **New** — lines added/changed by this PR, or the PR makes old code misbehave. **Old** — pre-existing in untouched code (check base branch / `git blame`). Unsure → **New?** / **Old?** + a few words why.
 7. **Ready to merge?** **Yes** only when there are no **New** bugs. Otherwise **No** + the bug numbers.
-8. **Write the answer** in the format below.
+8. **List the pages to test:** from the diff, the screens/routes the PR changes (and screens where a bug shows). Backend-only change → no pages.
+
+## Test on the deploy preview (PR only)
+
+T1. **Deploy link.** The PR's Netlify deploy preview: `gh pr checks <n> --json name,link` (Netlify check) or the Netlify bot comment (`https://deploy-preview-<n>--<site>.netlify.app`). No link or deploy failed → skip testing, write `Screenshots: no deploy preview` and go to R.
+T2. **Browser.** Use whichever browser tool is available (T3 preview, built-in browser, Claude in Chrome). None → skip testing and say so.
+T3. **Log in** on the deploy link with the test login from P3 (type it into the login form; never echo it).
+T4. **Look, don't touch.** Open only the pages from step 8. Take one screenshot per page/state that shows the change or a bug. Save each as a `.png` in a temp/scratchpad folder.
+   - Allowed: navigating, opening tabs, popups, dropdowns, filters, search, sorting, paging, hover.
+   - **Never** click Save, Update, Publish, Submit, Send, Sync, Import, Upload, Delete, Remove, Approve, Cancel order, or anything that writes data, sends to a marketplace or emails someone. Never change settings. Close an edit form with Cancel/X.
+   - A bug that can only be seen by saving → describe it in words, don't do it.
+   - Backend-only change → `Not visible on preview`.
+   - Unsure whether a click writes data → don't click.
+T5. Close any tab you opened, and log out if it is easy.
+
+## Report
+
+R1. **Post to ClickUp right away** (PR only; comments and subtasks only, never change status, assignees or tags).
+   - **Find the task:** a ClickUp link or task ID in the PR body, title or branch name (`app.clickup.com/t/...`, `CU-<id>`, `#<id>`). Not found → ask the user for the task link and wait.
+   - **Comment** on the task (`clickup_create_task_comment`): the short review (Goal, Makes sense, Ready to merge, bug titles, Summary) + the PR link. Attach the screenshots to the task (`clickup_attach_task_file` / attachment upload tool) and name them in the comment.
+   - **One subtask per New bug** under that task (`clickup_get_task` for `list.id` + existing subtasks; skip a bug that already has a subtask):
+     - name: `BE` / `FE` / `BE FE` + short bug title (≤ ~10 words)
+     - description:
+       ```
+       **Bug (from review of** [**<Repo short> #<PR>**](<PR URL>)**)**
+
+       <what's wrong, 1 sentence>
+
+       **Cause:** <code> (`path:line`). <fix in one sentence, if obvious>
+
+       **How to see it:**
+       1. <setup>
+       2. <screen → action>
+       3. <what goes wrong>
+       ```
+   - ClickUp post fails → say so in the answer; don't retry more than once.
+R2. **Write the answer** in chat in the format below.
 
 ## Writing rules
 
@@ -115,11 +171,16 @@ Markdown joins lines that have no blank line between them, so the whole review w
 
 ---
 
+**Screenshots:** <page → file / Not visible on preview / no deploy preview>   (PR only)
+
+**ClickUp:** Comment posted on [<task name>](<task URL>) · Subtasks: [<name>](<url>), ...   (PR only; or the error)
+
 **Summary:** <one line>
 ```
 
 ## After the review
 
 - Do not fix anything. Only change code after the user explicitly approves (e.g. "fix it", "go ahead").
+- Never change data on the deploy preview, and never change ClickUp status.
 - Don't run builds — the user builds themselves.
 - Bugs = only things that break or misbehave for a user, each verified against the code. Never style/design/cleanup items.
